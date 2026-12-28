@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1020">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SuperKart Pro</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e52521'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='900'%3EK%3C/text%3E%3C/svg%3E">
+    <!--
+        SuperKart Pro
+        =============
+        Este archivo solo contiene la "estructura" de las pantallas (menús, marcador...).
+        Todo lo que se mueve lo crea el código JavaScript de la carpeta src/.
+        El punto de entrada es src/main.js (Vite lo carga automáticamente).
+    -->
+  <script type="module" crossorigin src="./assets/index-K6WQwPGl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D8YKcMWG.css">
+</head>
+<body>
+    <!-- Lienzo 3D donde Three.js dibuja el juego -->
+    <div id="canvas-container"></div>
+
+    <!-- Marcador de la carrera (lo rellena src/ui/hud.js) -->
+    <div id="hud" class="hidden"></div>
+
+    <!-- ===================================================== PANTALLA DE TÍTULO -->
+    <section class="screen" id="screen-title">
+        <div class="title-wrap">
+            <h1 class="game-title">SUPER<span>KART</span><em>PRO</em></h1>
+            <p class="subtitle">¡Hasta 4 jugadores en la misma pantalla!</p>
+            <div class="menu-column">
+                <button class="menu-item big default" data-action="gp">🏆 GRAN PREMIO</button>
+                <button class="menu-item big" data-action="vs">🏁 CARRERA VS</button>
+                <button class="menu-item big" data-action="tt">⏱️ CONTRARRELOJ</button>
+                <div class="menu-row">
+                    <button class="menu-item" data-action="options">⚙️ OPCIONES</button>
+                    <button class="menu-item" data-action="controls">🎮 CONTROLES</button>
+                </div>
+            </div>
+            <p class="hint">Usa las flechas o la cruceta del mando y pulsa <kbd>ENTER</kbd> / <kbd>A</kbd></p>
+            <!-- 📺 Solo en la app de la tele: dónde está el mando del navegador (Game.updateWebPadHint) -->
+            <p class="hint web-pad-hint" hidden></p>
+        </div>
+    </section>
+
+    <!-- ===================================================== NÚMERO DE JUGADORES -->
+    <section class="screen" id="screen-players">
+        <div class="panel">
+            <h2>¿CUÁNTOS JUGADORES?</h2>
+            <div class="players-grid">
+                <button class="menu-item player-count default" data-count="1"><b>1</b><span>JUGADOR</span></button>
+                <button class="menu-item player-count" data-count="2"><b>2</b><span>JUGADORES</span></button>
+                <button class="menu-item player-count" data-count="3"><b>3</b><span>JUGADORES</span></button>
+                <button class="menu-item player-count" data-count="4"><b>4</b><span>JUGADORES</span></button>
+            </div>
+            <div class="controls-preview" id="controls-preview"></div>
+            <p class="hint" id="pads-hint"></p>
+            <p class="hint web-pad-hint" hidden></p>
+        </div>
+    </section>
+
+    <!-- ===================================================== CILINDRADA -->
+    <section class="screen" id="screen-cc">
+        <div class="panel">
+            <h2>ELIGE LA CILINDRADA</h2>
+            <div class="cc-grid">
+                <button class="menu-item cc-btn" data-cc="50"><b>50cc</b><span>Tranquilo · ideal para peques</span></button>
+                <button class="menu-item cc-btn default" data-cc="100"><b>100cc</b><span>Normal · para toda la familia</span></button>
+                <button class="menu-item cc-btn" data-cc="150"><b>150cc</b><span>¡Muy rápido! · rivales expertos</span></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== ELEGIR PILOTO -->
+    <section class="screen" id="screen-driver">
+        <div class="driver-layout">
+            <div class="panel driver-panel">
+                <h2 id="driver-title">JUGADOR 1: ELIGE PILOTO</h2>
+                <div class="drivers-grid" id="drivers-grid"></div>
+            </div>
+            <div class="panel stats-panel">
+                <h3 id="stats-name">Mario</h3>
+                <p id="stats-tagline">Equilibrado</p>
+                <div id="stats-bars"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Elegir vehículo: kart, moto, nube... (los botones los crea Game.js) -->
+    <section class="screen" id="screen-vehicle">
+        <div class="driver-layout">
+            <div class="panel driver-panel">
+                <h2 id="vehicle-title">ELIGE TU VEHÍCULO</h2>
+                <div class="vehicles-grid" id="vehicles-grid"></div>
+            </div>
+            <div class="panel stats-panel">
+                <h3 id="vstats-name">🏎️ Estándar</h3>
+                <p id="vstats-tagline">El de siempre</p>
+                <div id="vstats-bars"></div>
+                <p class="vstats-hint">Las barras son las de tu piloto con este vehículo</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== ELEGIR CIRCUITO -->
+    <section class="screen" id="screen-track">
+        <div class="panel">
+            <h2>ELIGE CIRCUITO</h2>
+            <div class="tracks-grid" id="tracks-grid"></div>
+            <!-- Lo que cuenta el circuito seleccionado y sus récords (una línea para todos) -->
+            <p class="track-info" id="track-info"></p>
+        </div>
+    </section>
+
+    <!-- ===================================================== COPA DEL GRAN PREMIO -->
+    <section class="screen" id="screen-cup">
+        <div class="panel">
+            <h2>🏆 GRAN PREMIO</h2>
+            <!-- Casillero: se marcan de 1 a 4 circuitos. El número es el orden de las carreras -->
+            <p class="subtitle">Elige de 1 a 4 circuitos. El número dice en qué orden se corren.</p>
+            <div class="cup-grid" id="cup-grid"></div>
+            <p class="cup-count" id="cup-count"></p>
+            <p class="points-info" id="cup-points"></p>
+            <button class="menu-item big default" id="btn-cup-start">¡EMPEZAR!</button>
+        </div>
+    </section>
+
+    <!-- ===================================================== OPCIONES -->
+    <section class="screen" id="screen-options">
+        <div class="panel">
+            <h2>⚙️ OPCIONES</h2>
+            <div class="options-list" id="options-list"></div>
+            <p class="hint">Cambia los valores con <kbd>←</kbd> <kbd>→</kbd> · Se guardan solos</p>
+            <button class="menu-item" data-action="back">VOLVER</button>
+        </div>
+    </section>
+
+    <!-- ===================================================== CONTROLES -->
+    <section class="screen" id="screen-controls">
+        <div class="panel wide">
+            <h2>🎮 CONTROLES</h2>
+            <div class="controls-table">
+                <div class="ctrl-col">
+                    <h3>1 jugador</h3>
+                    <p><kbd>W</kbd>/<kbd>↑</kbd> Acelerar · <kbd>S</kbd>/<kbd>↓</kbd> Frenar</p>
+                    <p><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Girar</p>
+                    <p><kbd>ESPACIO</kbd> Derrapar · <kbd>E</kbd>/<kbd>SHIFT</kbd> Objeto</p>
+                    <p><kbd>V</kbd> Ver la cara · <kbd>R</kbd> Rescate · <kbd>ESC</kbd> Pausa</p>
+                </div>
+                <div class="ctrl-col">
+                    <h3>Jugador 1 (izquierda)</h3>
+                    <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Conducir</p>
+                    <p><kbd>ESPACIO</kbd> Derrapar · <kbd>E</kbd> Objeto</p>
+                    <p><kbd>V</kbd> Cara · <kbd>R</kbd> Rescate</p>
+                </div>
+                <div class="ctrl-col">
+                    <h3>Jugador 2 (derecha)</h3>
+                    <p><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Conducir</p>
+                    <p><kbd>SHIFT dcho.</kbd> o <kbd>-</kbd> Derrapar</p>
+                    <p><kbd>ENTER</kbd> o <kbd>.</kbd> Objeto · <kbd>L</kbd> Cara · <kbd>⌫</kbd> Rescate</p>
+                </div>
+                <div class="ctrl-col">
+                    <h3>Mando</h3>
+                    <p><kbd>A</kbd>/<kbd>RT</kbd> Acelerar · <kbd>B</kbd> Frenar</p>
+                    <p>Joystick o cruceta: Girar · <kbd>RB</kbd> Derrapar</p>
+                    <p><kbd>LB</kbd>/<kbd>X</kbd> Objeto · <kbd>Y</kbd> Cara · <kbd>START</kbd> Pausa</p>
+                </div>
+            </div>
+            <h3>⭐ Trucos de piloto</h3>
+            <ul class="tips">
+                <li><b>Salida turbo:</b> pulsa acelerar justo cuando aparece el <b>2</b>. ¡Si aceleras antes, se cala el motor!</li>
+                <li><b>Mini-Turbo:</b> derrapa en las curvas. Chispas <span style="color:#38bdf8">azules</span>, luego <span style="color:#ff8800">naranjas</span> y al final <span style="color:#d946ef">moradas</span>: ¡cuanto más tiempo, más turbo al soltar!</li>
+                <li><b>Truco en el aire:</b> pulsa derrapar mientras vuelas tras una rampa (o en las gelatinas medianas y grandes). Al aterrizar, ¡turbo!</li>
+                <li><b>Caparazón hacia atrás:</b> mantén frenar al lanzar el caparazón verde.</li>
+                <li><b>Monedas:</b> puedes juntar hasta 20. Todas dan un empujoncito y las 10 primeras, además, te hacen un poquito más rápido.</li>
+                <li><b>Flor de brasas:</b> pulsa el botón de objeto muchas veces: ¡15 bolas de fuego en 5 segundos!</li>
+            </ul>
+            <button class="menu-item default" data-action="back">VOLVER</button>
+        </div>
+    </section>
+
+    <!-- ===================================================== PAUSA -->
+    <section class="screen overlay" id="screen-pause">
+        <div class="panel small">
+            <h2>⏸️ PAUSA</h2>
+            <div class="menu-column">
+                <button class="menu-item big default" data-action="resume">CONTINUAR</button>
+                <button class="menu-item" data-action="restart">REINICIAR CARRERA</button>
+                <button class="menu-item" data-action="quit">SALIR AL MENÚ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== SALIR (solo en la tele) -->
+    <!-- En la app de la tele, el botón Atrás en el título pregunta esto. "Sí" cierra
+         la app del todo y libera la memoria de la tele. -->
+    <section class="screen overlay" id="screen-exit">
+        <div class="panel small">
+            <h2>🚪 ¿SALIR DEL JUEGO?</h2>
+            <div class="menu-column">
+                <button class="menu-item big default" data-action="exit-no">NO, SEGUIR JUGANDO</button>
+                <button class="menu-item" data-action="exit-yes">SÍ, SALIR</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== RESULTADOS -->
+    <section class="screen overlay results" id="screen-results">
+        <div class="panel results-panel">
+            <div class="badge" id="results-badge">CARRERA TERMINADA</div>
+            <h2 id="results-title">¡1º PUESTO!</h2>
+            <p class="subtitle" id="results-subtitle"></p>
+            <table class="results-table">
+                <thead id="results-head"></thead>
+                <tbody id="results-body"></tbody>
+            </table>
+            <div class="results-extra" id="results-extra"></div>
+            <div class="menu-row" id="results-actions"></div>
+        </div>
+    </section>
+
+    <!-- ===================================================== MOMENTOS DE RECOPILACIÓN (SUPERKART TV) -->
+    <div id="highlights-overlay" class="hidden">
+        <div class="hl-letterbox hl-top"></div>
+        <div class="hl-letterbox hl-bottom"></div>
+        <div class="hl-topbar">
+            <div class="hl-brand">
+                <span class="hl-rec-dot"></span>
+                <span>SUPERKART TV</span>
+                <span class="hl-cam-tag" id="hl-cam-tag">DRON</span>
+            </div>
+            <div class="hl-badges">
+                <span class="hl-slowmo hidden" id="hl-slowmo">CÁMARA LENTA</span>
+                <span class="hl-counter" id="hl-counter">1 / 5</span>
+            </div>
+        </div>
+        <div class="hl-caption" id="hl-caption">
+            <div class="hl-label" id="hl-label">🎥 ¡MEJORES MOMENTOS!</div>
+            <div class="hl-subject" id="hl-subject"></div>
+        </div>
+        <div class="hl-footer">
+            <div class="hl-progress-track">
+                <div class="hl-progress-fill" id="hl-progress-fill"></div>
+            </div>
+            <div class="hl-controls">
+                <button class="hl-btn" id="hl-btn-prev" title="Momento anterior">◀</button>
+                <button class="hl-btn" id="hl-btn-pause" title="Pausar / seguir">⏸</button>
+                <button class="hl-btn" id="hl-btn-next" title="Siguiente momento">▶</button>
+                <button class="hl-btn hl-btn-exit" id="hl-btn-exit">✕ VOLVER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- "Cargando…": en la tele, preparar una carrera tarda unos segundos -->
+    <div id="loading" class="hidden"><div class="loading-box">🏁 Cargando…</div></div>
+
+    <!-- Contador de imágenes por segundo (Opciones → 📊 Contador de FPS) -->
+    <div id="fps-counter" class="hidden"></div>
+
+    <!-- Avisos pequeños (por ejemplo: "Mando 2 conectado") -->
+    <div id="toast"></div>
+
+</body>
+</html>
